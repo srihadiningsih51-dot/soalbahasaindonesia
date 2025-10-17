@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kuis Interaktif Bahasa Indonesia Kelas X</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* CSS Umum dan Reset */
+        :root {
+            --primary-color: #007bff; /* Biru utama */
+            --secondary-color: #f8f9fa; /* Putih/Abu muda untuk latar belakang */
+            --text-color: #343a40; /* Abu gelap untuk teks */
+            --success-color: #28a745; /* Hijau untuk sukses */
+            --card-bg: #ffffff; /* Latar belakang card putih */
+            --shadow-light: rgba(0, 0, 0, 0.1);
+            --transition-speed: 0.3s;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--secondary-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        /* Kontainer Utama Kuis (Card Besar) */
+        .quiz-container {
+            width: 100%;
+            max-width: 750px;
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            box-shadow: 0 10px 30px var(--shadow-light); /* Bayangan lembut */
+            padding: 40px;
+            animation: fadeIn var(--transition-speed) ease-out;
+        }
+
+        /* Animasi fade in untuk kontainer */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Header */
+        h1 {
+            color: var(--primary-color);
+            text-align: center;
+            margin-bottom: 30px;
+            font-weight: 700;
+            border-bottom: 3px solid var(--primary-color);
+            padding-bottom: 10px;
+        }
+
+        /* Area Soal */
+        .question-area {
+            min-height: 250px; /* Tinggi minimum agar tidak 'melompat' saat transisi */
+            position: relative;
+        }
+
+        /* Card Soal untuk transisi halus */
+        .question-card {
+            background-color: var(--secondary-color);
+            padding: 25px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 10px var(--shadow-light);
+            transition: opacity var(--transition-speed), transform var(--transition-speed);
+        }
+
+        /* Pertanyaan */
+        .question-text {
+            font-size: 1.15em;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: var(--text-color);
+        }
+
+        /* Opsi Jawaban */
+        .options-list {
+            list-style: none;
+        }
+
+        .option-item {
+            margin-bottom: 10px;
+        }
+
+        /* Gaya Tombol Opsi */
+        .option-button {
+            display: block;
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid var(--primary-color);
+            border-radius: 6px;
+            background-color: var(--card-bg);
+            color: var(--primary-color);
+            font-size: 1em;
+            text-align: left;
+            cursor: pointer;
+            transition: background-color var(--transition-speed), transform 0.1s, box-shadow var(--transition-speed);
+            font-weight: 500;
+        }
+
+        .option-button:hover {
+            background-color: var(--primary-color);
+            color: var(--card-bg);
+            transform: translateY(-2px);
+            box-shadow: 0 2px 5px var(--shadow-light);
+        }
+
+        /* Gaya Opsi yang Terpilih */
+        .option-button.selected {
+            background-color: var(--primary-color);
+            color: var(--card-bg);
+            border-color: var(--primary-color);
+            box-shadow: 0 0 10px rgba(0, 123, 255, 0.5);
+            font-weight: 600;
+            transform: scale(1.01);
+        }
+
+        /* Kontrol Navigasi */
+        .navigation-controls {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+        }
+
+        /* Tombol Navigasi */
+        .nav-button {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 6px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color var(--transition-speed), opacity var(--transition-speed);
+            color: var(--card-bg);
+        }
+
+        #prev-btn {
+            background-color: #6c757d; /* Abu-abu untuk 'Sebelumnya' */
+        }
+
+        #prev-btn:hover {
+            background-color: #5a6268;
+        }
+
+        #next-btn {
+            background-color: var(--primary-color);
+        }
+
+        #next-btn:hover {
+            background-color: #0056b3;
+        }
+
+        #submit-btn {
+            background-color: var(--success-color);
+            margin-left: auto; /* Dorong ke kanan */
+            display: none; /* Awalnya disembunyikan */
+        }
+
+        #submit-btn:hover {
+            background-color: #218838;
+        }
+        
+        /* Gaya Tombol Dinonaktifkan */
+        .nav-button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        /* Tampilan Hasil */
+        .results-container {
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        .results-container h2 {
+            font-size: 2em;
+            color: var(--primary-color);
+            margin-bottom: 20px;
+            font-weight: 700;
+        }
+
+        .score-text {
+            font-size: 1.5em;
+            color: var(--text-color);
+            margin-bottom: 30px;
+        }
+        
+        .score-number {
+            font-size: 2.8em;
+            color: var(--success-color);
+            font-weight: 700;
+            display: block;
+            margin-top: 10px;
+            padding: 10px;
+            border: 3px solid var(--success-color);
+            border-radius: 8px;
+            display: inline-block;
+        }
+
+        /* Responsif */
+        @media (max-width: 600px) {
+            .quiz-container {
+                padding: 20px;
+            }
+
+            h1 {
+                font-size: 1.5em;
+            }
+
+            .nav-button {
+                padding: 10px 15px;
+                font-size: 0.9em;
+            }
+            
+            .navigation-controls {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            /* Atur ulang urutan tombol pada layar kecil */
+            #prev-btn {
+                order: 2;
+                width: 100%;
+            }
+            
+            #next-btn, #submit-btn {
+                order: 1;
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="quiz-container" id="quiz-app">
+        <h1>Kuis Bahasa Indonesia Kelas X (Semester 1) 🇮🇩</h1>
+
+        <div class="question-area">
+            </div>
+
+        <div class="navigation-controls">
+            <button id="prev-btn" class="nav-button" disabled>« Sebelumnya</button>
+            <button id="next-btn" class="nav-button">Selanjutnya »</button>
+            <button id="submit-btn" class="nav-button">Kirim Jawaban</button>
+        </div>
+    </div>
+
+    <script>
+        // 1. Data Soal
+        const questions = [
+            {
+                // Soal LHO
+                question: "Bagian 'Deskripsi Manfaat' dalam Laporan Hasil Observasi (LHO) berfungsi untuk menjelaskan...",
+                options: ["Pendapat umum tentang objek.", "Asal-usul objek yang diamati.", "Kegunaan dan nilai guna objek tersebut.", "Rangkuman cerita penulis."],
+                answer: "Kegunaan dan nilai guna objek tersebut."
+            },
+            {
+                // Soal Teks Eksposisi
+                question: "Tesis, rangkaian argumen, dan penegasan ulang adalah struktur yang dimiliki oleh teks...",
+                options: ["Teks Prosedur.", "Teks Eksposisi.", "Teks Laporan Hasil Observasi.", "Teks Anekdot."],
+                answer: "Teks Eksposisi."
+            },
+            {
+                // Soal Kaidah Kebahasaan (Nomina)
+                question: "Kata yang berfungsi untuk menamai benda, baik benda nyata maupun abstrak, disebut...",
+                options: ["Verba.", "Adjektiva.", "Nomina.", "Adverbia."],
+                answer: "Nomina."
+            },
+            {
+                // Soal Teks Prosedur
+                question: "Tujuan utama teks prosedur adalah...",
+                options: ["Memberikan informasi secara umum.", "Mengajak pembaca untuk bersikap kritis.", "Memberikan petunjuk tentang cara melakukan atau membuat sesuatu.", "Menceritakan pengalaman lucu."],
+                answer: "Memberikan petunjuk tentang cara melakukan atau membuat sesuatu."
+            },
+            {
+                // Soal Konjungsi
+                question: "Konjungsi yang menyatakan hubungan penambahan adalah...",
+                options: ["Karena, sebab.", "Meskipun, biarpun.", "Dan, serta.", "Kemudian, setelah."],
+                answer: "Dan, serta."
+            },
+            {
+                // Soal Teks Anekdot
+                question: "Teks yang berisi cerita singkat, menarik, lucu, dan mengesankan, yang biasanya bertujuan mengkritik disebut...",
+                options: ["Teks Biografi.", "Teks Cerpen.", "Teks Anekdot.", "Teks Hikayat."],
+                answer: "Teks Anekdot."
+            },
+            {
+                // Soal Teks Negosiasi
+                question: "Proses tawar-menawar dengan jalan berunding guna mencapai kesepakatan bersama disebut...",
+                options: ["Diskusi.", "Musyawarah.", "Negosiasi.", "Debat."],
+                answer: "Negosiasi."
+            },
+            {
+                // Soal Kalimat Definisi
+                question: "Kalimat berikut yang merupakan *kalimat definisi* adalah...",
+                options: ["Pohon mangga berbuah lebat di musim kemarau.", "Harimau adalah salah satu predator terkuat di hutan.", "Cuci tangan sebelum makan!", "Dia terlihat gembira saat menerima hadiah."],
+                answer: "Harimau adalah salah satu predator terkuat di hutan."
+            },
+            {
+                // Soal Teks Biografi
+                question: "Bagian reorientasi dalam teks biografi berisi tentang...",
+                options: ["Pencapaian besar tokoh.", "Perkenalan latar belakang tokoh.", "Pandangan umum penulis terhadap tokoh atau penutup.", "Krisis yang dialami tokoh."],
+                answer: "Pandangan umum penulis terhadap tokoh atau penutup."
+            },
+            {
+                // Soal Kalimat Persuasif
+                question: "Kalimat yang bertujuan untuk mengajak atau memengaruhi pembaca disebut...",
+                options: ["Kalimat Deklaratif.", "Kalimat Persuasif.", "Kalimat Interogatif.", "Kalimat Imperatif."],
+                answer: "Kalimat Persuasif."
+            }
+        ];
+
+        // Variabel Status Kuis
+        let currentQuestionIndex = 0; // Indeks soal yang sedang ditampilkan
+        let userAnswers = new Array(questions.length).fill(null); // Array untuk menyimpan jawaban pengguna
+
+        // Elemen DOM
+        const quizApp = document.getElementById('quiz-app');
+        const questionArea = quizApp.querySelector('.question-area');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const submitBtn = document.getElementById('submit-btn');
+
+        // Fungsi utama untuk menampilkan soal
+        function renderQuestion() {
+            // Animasi transisi keluar (fade-out dan sedikit geser)
+            questionArea.style.opacity = '0';
+            questionArea.style.transform = 'translateY(10px)';
+
+            // Tunggu sebentar sebelum mengganti konten agar animasi terlihat
+            setTimeout(() => {
+                const q = questions[currentQuestionIndex];
+                let optionsHtml = '';
+                const optionsMap = ['A', 'B', 'C', 'D']; // Untuk penanda opsi
+
+                // 2. Membuat HTML untuk setiap opsi jawaban
+                q.options.forEach((option, index) => {
+                    // Cek apakah opsi ini adalah jawaban yang dipilih pengguna
+                    const isSelected = userAnswers[currentQuestionIndex] === option;
+                    const selectedClass = isSelected ? 'selected' : '';
+
+                    optionsHtml += `
+                        <li class="option-item">
+                            <button class="option-button ${selectedClass}" data-answer="${option}">
+                                <b>${optionsMap[index]}.</b> ${option}
+                            </button>
+                        </li>
+                    `;
+                });
+
+                // Membuat HTML lengkap untuk card soal
+                questionArea.innerHTML = `
+                    <div class="question-card">
+                        <p class="question-text">Soal ${currentQuestionIndex + 1} dari ${questions.length}:</p>
+                        <p class="question-text">${q.question}</p>
+                        <ul class="options-list">
+                            ${optionsHtml}
+                        </ul>
+                    </div>
+                `;
+
+                // Panggil fungsi untuk menambahkan event listener ke tombol opsi
+                attachOptionListeners();
+                
+                // 3. Perbarui status tombol navigasi
+                updateNavigationButtons();
+
+                // Animasi transisi masuk (fade-in)
+                questionArea.style.opacity = '1';
+                questionArea.style.transform = 'translateY(0)';
+
+            }, 200); // Durasi tunggu harus sesuai dengan transition-speed CSS
+        }
+
+        // Fungsi untuk menangani pilihan jawaban oleh pengguna
+        function attachOptionListeners() {
+            const optionButtons = questionArea.querySelectorAll('.option-button');
+            optionButtons.forEach(button => {
+                button.addEventListener('click', (event) => {
+                    // Ambil nilai jawaban dari data-attribute
+                    const selectedOption = event.target.closest('.option-button').dataset.answer;
+
+                    // Hapus kelas 'selected' dari semua tombol opsi
+                    optionButtons.forEach(btn => btn.classList.remove('selected'));
+
+                    // Tambahkan kelas 'selected' ke tombol yang baru diklik
+                    event.target.closest('.option-button').classList.add('selected');
+
+                    // Simpan jawaban pengguna ke array status
+                    userAnswers[currentQuestionIndex] = selectedOption;
+
+                    // Opsional: Pindah otomatis ke soal berikutnya setelah memilih (jika bukan soal terakhir)
+                    if (currentQuestionIndex < questions.length - 1) {
+                        // setTimeout(goToNextQuestion, 300); // Bisa diaktifkan jika diinginkan
+                    }
+                });
+            });
+        }
+
+        // Fungsi untuk memperbarui tombol navigasi (Sebelumnya, Selanjutnya/Kirim)
+        function updateNavigationButtons() {
+            const isFirstQuestion = currentQuestionIndex === 0;
+            const isLastQuestion = currentQuestionIndex === questions.length - 1;
+
+            // Tombol Sebelumnya dinonaktifkan di soal pertama
+            prevBtn.disabled = isFirstQuestion;
+            
+            // Logika Tombol Selanjutnya vs. Kirim Jawaban
+            if (isLastQuestion) {
+                nextBtn.style.display = 'none'; // Sembunyikan 'Selanjutnya'
+                submitBtn.style.display = 'inline-block'; // Tampilkan 'Kirim Jawaban'
+            } else {
+                nextBtn.style.display = 'inline-block'; // Tampilkan 'Selanjutnya'
+                submitBtn.style.display = 'none'; // Sembunyikan 'Kirim Jawaban'
+            }
+        }
+
+        // Fungsi pindah ke soal berikutnya
+        function goToNextQuestion() {
+            if (currentQuestionIndex < questions.length - 1) {
+                currentQuestionIndex++;
+                renderQuestion();
+            }
+        }
+
+        // Fungsi pindah ke soal sebelumnya
+        function goToPreviousQuestion() {
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                renderQuestion();
+            }
+        }
+
+        // Fungsi untuk menghitung dan menampilkan hasil
+        function showResults() {
+            let score = 0;
+            // Hitung skor dengan membandingkan jawaban pengguna dengan kunci jawaban
+            questions.forEach((q, index) => {
+                if (userAnswers[index] === q.answer) {
+                    score++;
+                }
+            });
+            
+            // Buat konten hasil akhir
+            const resultsHtml = `
+                <div class="results-container" style="animation: fadeIn 0.5s ease-out;">
+                    <h2>✅ Kuis Selesai! Selamat!</h2>
+                    <p class="score-text">Skor akhir Anda adalah:</p>
+                    <p class="score-number">${score} dari ${questions.length}</p>
+                    <p class="score-text" style="font-size: 1.1em; margin-top: 30px; color: var(--primary-color);">Kerja bagus!</p>
+                </div>
+            `;
+
+            // Tampilkan hasil dan sembunyikan navigasi
+            questionArea.innerHTML = resultsHtml;
+            document.querySelector('.navigation-controls').style.display = 'none';
+        }
+
+        // Event Listener untuk tombol navigasi
+        prevBtn.addEventListener('click', goToPreviousQuestion);
+        nextBtn.addEventListener('click', goToNextQuestion);
+        submitBtn.addEventListener('click', showResults);
+
+        // Inisialisasi Kuis: Tampilkan soal pertama saat halaman dimuat
+        renderQuestion();
+        
+    </script>
+</body>
+</html>
